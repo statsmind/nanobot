@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 from pathlib import Path
+from loguru import logger
 
 # Default builtin skills directory (relative to this file)
 BUILTIN_SKILLS_DIR = Path(__file__).parent.parent / "skills"
@@ -24,6 +25,7 @@ class SkillsLoader:
         self.builtin_skills = builtin_skills_dir or BUILTIN_SKILLS_DIR
 
     def list_skills(self, filter_unavailable: bool = True) -> list[dict[str, str]]:
+        logger.info("SkillsLoader::list_skills")
         """
         List all available skills.
 
@@ -66,6 +68,8 @@ class SkillsLoader:
         Returns:
             Skill content or None if not found.
         """
+        logger.info(f"SkillsLoader::load_skill('{name}')")
+
         # Check workspace first
         workspace_skill = self.workspace_skills / name / "SKILL.md"
         if workspace_skill.exists():
@@ -89,6 +93,7 @@ class SkillsLoader:
         Returns:
             Formatted skills content.
         """
+        logger.info(f"SkillsLoader::load_skills_for_context('{skill_names}')")
         parts = []
         for name in skill_names:
             content = self.load_skill(name)
@@ -108,6 +113,8 @@ class SkillsLoader:
         Returns:
             XML-formatted skills summary.
         """
+        logger.info(f"SkillsLoader::build_skills_summary()")
+
         all_skills = self.list_skills(filter_unavailable=False)
         if not all_skills:
             return ""
@@ -192,6 +199,7 @@ class SkillsLoader:
 
     def get_always_skills(self) -> list[str]:
         """Get skills marked as always=true that meet requirements."""
+        logger.info(f"SkillsLoader::get_always_skills()")
         result = []
         for s in self.list_skills(filter_unavailable=True):
             meta = self.get_skill_metadata(s["name"]) or {}
@@ -210,6 +218,8 @@ class SkillsLoader:
         Returns:
             Metadata dict or None.
         """
+        logger.info(f"SkillsLoader::get_skill_metadata('{name}')")
+
         content = self.load_skill(name)
         if not content:
             return None
